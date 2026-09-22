@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Uji Koneksi Model & Webcam</title>
+  <script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api/dist/face-api.min.js"></script>
+</head>
+<body style="font-family: sans-serif; text-align: center; padding: 20px; background: #f8fafc;">
+  <h2>Uji Presensi: Model Face-API & Webcam</h2>
+  <div id="status" style="margin-bottom: 15px; font-weight: bold; color: #d97706;">
+    Sedang memuat model...
+  </div>
+
+  <div>
+    <video id="video" width="480" height="360" autoplay playsinline muted style="border: 3px solid #0284c7; border-radius: 12px; background: #000;"></video>
+  </div>
+
+  <script>
+    const MODEL_URL = 'https://cdn.jsdelivr.net/gh/MAHER1997-C/face-models@main/models';
+    const statusText = document.getElementById('status');
+    const video = document.getElementById('video');
+
+    async function init() {
+      try {
+        statusText.innerText = "Mengunduh model deteksi wajah dari CDN...";
+        await faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL);
+        
+        statusText.innerText = "Model selesai! Menghubungkan webcam...";
+        statusText.style.color = "#2563eb";
+
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: 'user', width: 640, height: 480 },
+          audio: false
+        });
+
+        video.srcObject = stream;
+        statusText.innerText = "BERHASIL: Webcam Aktif & Siap Digunakan!";
+        statusText.style.color = "#16a34a";
+      } catch (err) {
+        statusText.innerText = "Terjadi Kesalahan: " + err.name + " - " + err.message;
+        statusText.style.color = "#dc2626";
+        console.error(err);
+      }
+    }
+
+    window.onload = init;
+  </script>
+</body>
+</html>
